@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ScreenLink — Dashboard Host</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<link rel="stylesheet" href="css/host.css">
+</head>
+<body>
+
+<div class="topbar">
+  <div class="brand">
+    <div class="logo-dot"></div>
+    <span class="brand-name">Screen<span>Link</span></span>
+  </div>
+  <a href="index.html" class="back-link">
+    <svg width="14" height="14" viewBox="0 0 16 16" fill="none"><path d="M13 8H3M3 8l4-4M3 8l4 4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    Kembali ke Beranda
+  </a>
+</div>
+
+<div class="dashboard">
+  <div class="dash-head">
+    <h1>Dashboard Berbagi Layar</h1>
+    <p>Kelola sesi berbagi layar Anda dan pantau siapa yang sedang menonton.</p>
+  </div>
+
+  <!-- ===== KIRI: Preview ===== -->
+  <div class="panel preview-card">
+    <div class="panel-header">
+      <div class="panel-title">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M4 5H20V16H4V5Z" stroke="currentColor" stroke-width="1.8"/><path d="M9 20H15M12 16V20" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+        Preview Layar
+      </div>
+      <div class="live-pill" id="livePill"><span class="dot"></span><span id="statusText">Menunggu Presentasi Dimulai</span></div>
+    </div>
+
+    <div class="stage" id="stage">
+      <div class="stage-tag"><span class="rdot"></span> Live</div>
+      <div class="stage-viewers">
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="3" stroke="currentColor" stroke-width="2"/></svg>
+        <span id="viewerCountTag">0</span> nonton
+      </div>
+      <video id="localPreview" autoplay muted playsinline></video>
+      <div class="stage-empty">
+        <div class="stage-empty-icon">
+          <svg width="21" height="21" viewBox="0 0 24 24" fill="none"><path d="M4 5H20V16H4V5Z" stroke="currentColor" stroke-width="1.8"/><path d="M9 20H15M12 16V20" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+        </div>
+        <span>Preview layar Anda akan muncul di sini setelah mulai berbagi</span>
+      </div>
+    </div>
+
+    <div class="controls-row">
+      <input type="text" id="ipInput" placeholder="contoh: 10.10.0.199">
+      <button type="button" id="detectIpBtn" title="Deteksi ulang IP otomatis">
+        <svg width="14" height="14" viewBox="0 0 16 16" fill="none"><path d="M13.5 3v3.5H10M2.5 13v-3.5H6M13 6.5A5 5 0 0 0 3.5 9.5M3 9.5A5 5 0 0 0 12.5 6.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
+      <button id="startBtn">
+        Mulai Berbagi Layar
+        <svg width="15" height="15" viewBox="0 0 16 16" fill="none"><path d="M3 8H13M13 8L9 4M13 8L9 12" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
+      <button id="stopBtn">
+        <svg width="13" height="13" viewBox="0 0 16 16" fill="none"><rect x="4" y="4" width="8" height="8" rx="1.5" fill="currentColor"/></svg>
+        Hentikan
+      </button>
+    </div>
+    <div style="padding:0 22px 8px;">
+      <span id="ipDetectStatus" style="font-size:11.5px;color:var(--slate);"></span>
+    </div>
+
+    <div class="switch-source-row" id="switchSourceRow">
+      <button id="switchSourceBtn" type="button">
+        <svg width="14" height="14" viewBox="0 0 16 16" fill="none"><path d="M13.5 3v3.5H10M2.5 13v-3.5H6M13 6.5A5 5 0 0 0 3.5 9.5M3 9.5A5 5 0 0 0 12.5 6.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        Ganti Sumber Layar
+      </button>
+      <button id="toggleTabAudioBtn" type="button" style="display:none;">
+        <svg id="tabAudioIconOn" width="14" height="14" viewBox="0 0 24 24" fill="none"><path d="M11 5 6 9H2v6h4l5 4V5Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M15.5 8.5a5 5 0 0 1 0 7" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+        <svg id="tabAudioIconOff" width="14" height="14" viewBox="0 0 24 24" fill="none" style="display:none;"><path d="M11 5 6 9H2v6h4l5 4V5Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M19 5 5 19" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+        <span id="tabAudioBtnLabel">Matikan Suara Tab</span>
+      </button>
+    </div>
+
+  </div>
+
+  <!-- ===== BAWAH: Daftar Viewer & Tautan Berbagi, sejajar di bawah layar preview ===== -->
+  <div class="below-row">
+
+    <div class="panel">
+      <div class="panel-header">
+        <div class="panel-title">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><circle cx="9" cy="7" r="4" stroke="currentColor" stroke-width="1.8"/><path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+          Daftar Viewer
+        </div>
+      </div>
+
+      <div class="viewer-list-empty" id="viewerListEmpty">
+        <div>Belum ada penonton yang bergabung.</div>
+      </div>
+
+      <ul class="viewer-list" id="viewerList"></ul>
+    </div>
+
+    <div class="panel">
+      <div class="panel-header">
+        <div class="panel-title">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none"><path d="M10 13a5 5 0 0 0 7.07 0l2.83-2.83a5 5 0 0 0-7.07-7.07l-1.5 1.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M14 11a5 5 0 0 0-7.07 0L4.1 13.83a5 5 0 0 0 7.07 7.07l1.5-1.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+          Tautan Berbagi
+        </div>
+      </div>
+
+      <div class="link-empty" id="linkEmpty">
+        <svg width="28" height="28" viewBox="0 0 24 24" fill="none"><path d="M10 13a5 5 0 0 0 7.07 0l2.83-2.83a5 5 0 0 0-7.07-7.07l-1.5 1.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><path d="M14 11a5 5 0 0 0-7.07 0L4.1 13.83a5 5 0 0 0 7.07 7.07l1.5-1.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+        <div>Tautan akan muncul di sini setelah Anda mulai berbagi layar.</div>
+      </div>
+
+      <div class="link-body" id="linkBody">
+        <div class="room-code-wrap">
+          <span class="room-code-label">Kode Room (untuk Viewer)</span>
+          <div class="room-code-box">
+            <span id="roomCodeText"></span>
+            <button id="copyCodeBtn" type="button" title="Salin kode">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none"><rect x="9" y="9" width="12" height="12" rx="2" stroke="currentColor" stroke-width="1.8"/><path d="M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1" stroke="currentColor" stroke-width="1.8"/></svg>
+            </button>
+          </div>
+        </div>
+        <div class="qr-wrap"><div id="qrCode"></div></div>
+        <div id="linkText"></div>
+        <button id="copyBtn">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none"><rect x="9" y="9" width="12" height="12" rx="2" stroke="currentColor" stroke-width="1.8"/><path d="M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1" stroke="currentColor" stroke-width="1.8"/></svg>
+          Salin Tautan
+        </button>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<script src="/socket.io/socket.io.js"></script>
+<script src="js/host.js"></script>
+</body>
+</html>

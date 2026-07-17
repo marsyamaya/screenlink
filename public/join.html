@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ScreenLink — Masuk sebagai Viewer</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/join.css">
+</head>
+<body id="pageBody">
+
+<nav>
+  <div class="brand">
+    <div class="logo-dot"></div>
+    <span class="brand-name">Screen<span>Link</span></span>
+  </div>
+  <a href="index.html" class="back-link">
+    <svg width="14" height="14" viewBox="0 0 16 16" fill="none"><path d="M13 8H3M3 8l4-4M3 8l4 4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    Kembali ke Beranda
+  </a>
+</nav>
+
+<section class="join-wrap">
+  <div class="join-card">
+    <div class="join-icon">
+      <svg width="26" height="26" viewBox="0 0 24 24" fill="none"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><circle cx="9" cy="7" r="4" stroke="currentColor" stroke-width="1.8"/><path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+    </div>
+
+    <h1>Masuk sebagai Viewer</h1>
+    <p>Minta kode room ke host presentasi, lalu masukkan di bawah ini untuk mulai menonton.</p>
+
+    <form id="joinForm" class="join-form">
+      <input
+        type="text"
+        id="codeInput"
+        class="code-input"
+        placeholder="MASUKKAN KODE"
+        maxlength="6"
+        autocomplete="off"
+        autocapitalize="characters"
+        spellcheck="false"
+        autofocus>
+
+      <div class="join-error" id="joinError" style="display:none;"></div>
+
+      <button type="submit" id="joinBtn">
+        <span id="joinBtnLabel">Gabung ke Room</span>
+        <svg id="joinBtnIcon" width="15" height="15" viewBox="0 0 16 16" fill="none"><path d="M3 8H13M13 8L9 4M13 8L9 12" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
+    </form>
+
+    <div class="join-hint">
+      Kode room terdiri dari 6 karakter dan diberikan oleh host saat mulai berbagi layar.
+    </div>
+  </div>
+</section>
+
+<script src="/socket.io/socket.io.js"></script>
+<script src="js/join.js"></script>
+</body>
+</html>
