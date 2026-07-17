@@ -50,11 +50,11 @@ const socket = io();
   }
   const runningLocally = isLocalHost();
 
-  const ipControlsWrap = ipInput ? ipInput.closest('.controls-row') : null;
-
   if (!runningLocally) {
-    // Di deployment publik: sembunyikan kontrol IP manual, tidak perlu auto-detect.
-    if (ipControlsWrap) ipControlsWrap.style.display = 'none';
+    // Di deployment publik: sembunyikan HANYA input IP & tombol deteksinya,
+    // JANGAN sembunyikan seluruh baris (itu juga berisi tombol Mulai/Hentikan Berbagi!).
+    if (ipInput) ipInput.style.display = 'none';
+    if (detectIpBtn) detectIpBtn.style.display = 'none';
     if (ipDetectStatus) ipDetectStatus.style.display = 'none';
   } else {
     const savedIp = localStorage.getItem('screenlink_ip') || '';
