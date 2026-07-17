@@ -32,11 +32,38 @@ const socket = io();
   const presentationTimerEl = buatElemenBoneka();
   const sessionTitleInput = buatElemenBoneka();
 
-  const savedIp = localStorage.getItem('screenlink_ip') || '';
-  ipInput.value = savedIp;
-  ipInput.addEventListener('change', () => localStorage.setItem('screenlink_ip', ipInput.value.trim()));
+  // ===== DETEKSI: apakah aplikasi ini dibuka lewat alamat LOKAL (localhost/LAN) =====
+  // Field IP manual & auto-detect IP HANYA relevan kalau server dijalankan lokal
+  // (misalnya `node server.js` di laptop, diakses lewat WiFi kampus/rumah).
+  // Kalau sudah di-deploy ke domain publik (contoh: *.onrender.com), device manapun
+  // yang buka linknya TIDAK BISA mengakses IP LAN si host — jadi di kondisi ini
+  // kita WAJIB pakai window.location.origin (domain publiknya), bukan IP lokal.
+  function isLocalHost() {
+    const h = window.location.hostname;
+    return (
+      h === 'localhost' ||
+      h === '127.0.0.1' ||
+      /^10\./.test(h) ||
+      /^192\.168\./.test(h) ||
+      /^172\.(1[6-9]|2\d|3[0-1])\./.test(h)
+    );
+  }
+  const runningLocally = isLocalHost();
+
+  const ipControlsWrap = ipInput ? ipInput.closest('.controls-row') : null;
+
+  if (!runningLocally) {
+    // Di deployment publik: sembunyikan kontrol IP manual, tidak perlu auto-detect.
+    if (ipControlsWrap) ipControlsWrap.style.display = 'none';
+    if (ipDetectStatus) ipDetectStatus.style.display = 'none';
+  } else {
+    const savedIp = localStorage.getItem('screenlink_ip') || '';
+    ipInput.value = savedIp;
+    ipInput.addEventListener('change', () => localStorage.setItem('screenlink_ip', ipInput.value.trim()));
+  }
 
   async function autoDetectIp(force) {
+    if (!runningLocally) return; // jangan pernah auto-detect IP di deployment publik
     detectIpBtn.classList.add('spinning');
     ipDetectStatus.textContent = 'mendeteksi otomatis…';
     try {
@@ -59,7 +86,7 @@ const socket = io();
   }
 
   autoDetectIp(false);
-  detectIpBtn.addEventListener('click', () => autoDetectIp(true));
+  if (detectIpBtn) detectIpBtn.addEventListener('click', () => autoDetectIp(true));
 
   let localStream = null;
   let currentSystemAudioTrack = null; 
@@ -184,7 +211,9 @@ const socket = io();
   if (!isScreenShareSupported) {
     replaceButtonText(startBtn, 'Mulai Berbagi Kamera HP');
     replaceButtonText(switchSourceBtn, 'Balik Kamera (Depan/Belakang)');
-    ipDetectStatus.textContent = 'Perangkat ini tidak mendukung berbagi layar (khas browser HP) — kamera HP akan dipakai sebagai gantinya.';
+    if (runningLocally) {
+      ipDetectStatus.textContent = 'Perangkat ini tidak mendukung berbagi layar (khas browser HP) — kamera HP akan dipakai sebagai gantinya.';
+    }
   }
 
   async function getShareStream(facingModeOverride) {
@@ -263,7 +292,11 @@ const socket = io();
   socket.on('host:room-created', ({ roomId: id }) => {
     roomId = id;
     if (roomCodeText) roomCodeText.textContent = id.toUpperCase();
-    const typedIp = ipInput.value.trim();
+
+    // Hanya pakai IP manual/terdeteksi kalau memang sedang jalan LOKAL.
+    // Di domain publik (Render dkk), SELALU pakai window.location.origin,
+    // supaya link yang dibagikan bisa dibuka dari device manapun.
+    const typedIp = runningLocally ? ipInput.value.trim() : '';
     const port = window.location.port ? `:${window.location.port}` : '';
     const base = typedIp ? `https://${typedIp}${port}` : window.location.origin;
     const url = `${base}/watch.html?room=${id}`;
