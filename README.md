@@ -26,16 +26,12 @@ Host (share screen) --> Server Node.js (signaling) --> Link unik
 
 ## Fitur
 
-- **Judul sesi** — Host bisa memberi nama pada sesi berbagi layarnya.
 - **Identitas viewer** — setiap viewer mengisi nama sebelum bergabung, ditampilkan
   ke Host beserta waktu bergabung.
 - **Daftar viewer real-time** — Host melihat siapa saja yang sedang menonton.
 - **Kick viewer** — Host bisa mengeluarkan viewer tertentu dari sesi kapan saja.
 - **Berbagi audio** — selain video layar, Host bisa mengaktifkan/menonaktifkan audio
   tab/sistem (atau mic, tergantung dukungan browser).
-- **Auto-detect IP LAN** — server otomatis mendeteksi IP lokal laptop supaya Host
-  tidak perlu cek manual lewat `ipconfig`, dipakai untuk link yang bisa diakses
-  device lain di jaringan yang sama.
 - **HTTPS otomatis (self-signed)** — dibutuhkan browser agar akses mikrofon/kamera
   diizinkan saat diakses lewat IP LAN (bukan `localhost`). Sertifikat disimpan di
   folder `.cert/` supaya tidak perlu approve ulang di browser setiap restart server.
